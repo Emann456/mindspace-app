@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindSpace // Emann v2.0</title>
+    <title>MindSpace // Emann v3.0</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDN -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel Compiler -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body class="bg-[#070b13]">
@@ -42,19 +45,18 @@
           const [activeMode, setActiveMode] = useState('Academic');
           const [xp, setXp] = useState(() => getLocalStorage('ms_xp', 0));
           const [level, setLevel] = useState(() => getLocalStorage('ms_level', 1));
-          const [stance, setStance] = useState('Pasang'); // Pasang (Defensive), Serang (Offensive)
-          const [botQuote, setBotQuote] = useState('Klik tombol di bawah untuk mendapatkan feedback objektif.');
+          const [topengMode, setTopengMode] = useState('Dipakai'); // Dipakai, Dilepas
+          const [botQuote, setBotQuote] = useState('Klik tombol evaluasi di bawah untuk asupan logika hari ini.');
           
           const defaultTasks = [
-            { id: 1, text: "Cek botol spray wudhu Ibu di kasur", mode: "Home", energyNeeded: "Low", completed: false },
-            { id: 2, text: "Beri makan basah bergizi & siapkan baju bekas Mas di kandang si Putih", mode: "Home", energyNeeded: "Low", completed: false },
-            { id: 3, text: "Posisikan botol air minum dekat jangkauan tangan Ibu", mode: "Home", energyNeeded: "Low", completed: false },
-            { id: 4, text: "Sabar & terapkan 'Kaca Pelindung' saat disuruh belanja bahan makanan", mode: "Home", energyNeeded: "Medium", completed: false },
-            { id: 5, text: "Scan 1 Jurnal Penelitian Terdahulu (cukup 10 menit!)", mode: "Academic", energyNeeded: "Medium", completed: false },
-            { id: 6, text: "Buka draf Bab 1 yang udah Lampu Hijau, rapihin pelan-pelan", mode: "Academic", energyNeeded: "High", completed: false },
-            { id: 7, text: "Kerjakan tugas kuliah hari ini (cicil tanpa paksaan)", mode: "Academic", energyNeeded: "High", completed: false },
-            { id: 8, text: "Kabari asisten pelatih Silat buat bantu backup jadwal fisik eskul", mode: "Silat", energyNeeded: "Low", completed: false },
-            { id: 9, text: "Review materi latihan fisik anak-anak eskul silat", mode: "Silat", energyNeeded: "Medium", completed: false },
+            { id: 1, text: "Cek ketersediaan air minum Ibu di dekat kasur", mode: "Home", energyNeeded: "Low", completed: false },
+            { id: 2, text: "Kirim chat netral/validasi ke pacar (kalau lagi didiemin)", mode: "Home", energyNeeded: "Medium", completed: false },
+            { id: 3, text: "Sabar pas disuruh belanja, pakai 'Kaca Pelindung'", mode: "Home", energyNeeded: "Medium", completed: false },
+            { id: 4, text: "Cicil 1 paragraf revisi Bab 1 (Set Casio Duro 10 Menit)", mode: "Academic", energyNeeded: "High", completed: false },
+            { id: 5, text: "Baca ulang materi matkul hari ini sebentar aja", mode: "Academic", energyNeeded: "Medium", completed: false },
+            { id: 6, text: "Evaluasi singkat progres data analytics portofolio", mode: "Academic", energyNeeded: "High", completed: false },
+            { id: 7, text: "Buat jadwal materi fisik anak eskul silat minggu ini", mode: "Silat", energyNeeded: "Medium", completed: false },
+            { id: 8, text: "Koordinasi via WA sama asisten pelatih", mode: "Silat", energyNeeded: "Low", completed: false },
           ];
 
           const [tasks, setTasks] = useState(() => getLocalStorage('ms_tasks', defaultTasks));
@@ -69,9 +71,6 @@
           const [breathPhase, setBreathPhase] = useState('Inhale');
           const [breathCounter, setBreathCounter] = useState(4);
           
-          const [catStatusText, setCatStatusText] = useState('Si Putih sedang menyusui bayinya dengan tenang.');
-          const [catLoveMeter, setCatLoveMeter] = useState(() => getLocalStorage('ms_cat_love', 50));
-          
           const [ventText, setVentText] = useState('');
           const [isVenting, setIsVenting] = useState(false);
           const [ventStatus, setVentStatus] = useState('');
@@ -85,7 +84,6 @@
           useEffect(() => { setLocalStorage('ms_energy', energy); }, [energy]);
           useEffect(() => { setLocalStorage('ms_tasks', tasks); }, [tasks]);
           useEffect(() => { setLocalStorage('ms_xp', xp); setLocalStorage('ms_level', level); }, [xp, level]);
-          useEffect(() => { setLocalStorage('ms_cat_love', catLoveMeter); }, [catLoveMeter]);
 
           useEffect(() => {
             const updateTime = () => {
@@ -124,30 +122,24 @@
             return () => clearInterval(timerRef.current);
           }, [timerActive, timerSeconds]);
 
-          // === DATA ANALYTICS CALCULATION (MURNI JS) ===
+          // === DATA ANALYTICS CALCULATION ===
           const completedCount = tasks.filter(t => t.completed).length;
           const totalCount = tasks.length;
           const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-
           const homeProgress = tasks.filter(t => t.mode === 'Home' && t.completed).length;
           const academicProgress = tasks.filter(t => t.mode === 'Academic' && t.completed).length;
           const silatProgress = tasks.filter(t => t.mode === 'Silat' && t.completed).length;
 
-          // === STOIC COACH AI SIMULATION ===
+          // === STOIC COACH AI SIMULATION (FOKUS KESEHARIAN & HUBUNGAN) ===
           const generateCoachQuote = () => {
-            const lowEnergyQuotes = [
-              "Coach Says: 'Saat pertahanan diserang bertubi-tubi, pasang kuda-kuda kokoh. Kamar lo adalah bentengnya. Istirahat 15 menit bukan berarti kalah.'",
-              "Analyst Metric: 'Error terdeteksi akibat overload RAM mental. Batasi input aktivitas luar. Eksekusi Home Mode secara minimalis saja hari ini.'",
-              "Stoic Guard: 'Kritik dari Ibu adalah data eksternal yang tidak bisa lo kontrol. Yang bisa lo kontrol adalah ketenangan respon lo sendiri.'"
+            const quotes = [
+              "Data Analyst Mindset: Silent treatment pacar lo itu bukan kesimpulan, itu cuma raw data. Gak usah overthinking, kirim pesan validasi, lalu lepaskan ekspektasi.",
+              "Coach Says: Di saat lo lagi capek jagain Ibu, ego pacar yang diam adalah ujian mental. Tetap fokus ke prioritas. Istirahatin badan lo.",
+              "Stoic Guard: Ubah apa yang bisa lo ubah (cara lo komunikasi). Terima apa yang gak bisa lo ubah (respon orang lain).",
+              "Skripsi Focus: Kalau energi mental lo sisa 20%, pakai buat ngerjain hal paling gampang di skripsi (misal: format daftar pustaka). Jangan paksa mikir berat.",
+              "Life Fact: Lo gak bakal bisa bahagiain semua orang dalam satu hari. Hari ini, bahagiain diri lo sendiri dulu dengan istirahat yang cukup."
             ];
-            const highEnergyQuotes = [
-              "Coach Says: 'Lampu hijau Bab 1 adalah momentum! Lakukan serangan kilat ke Penelitian Terdahulu pakai Sprint 10 menit sekarang!'",
-              "Analyst Metric: 'Data efisiensi otak lo lagi di puncaknya. Sangat optimal untuk eksekusi query tugas matkul atau coding portofolio.'",
-              "Stoic Guard: 'Gunakan energi ini untuk memangkas antrean tugas luar, jadi pas pulang nanti lo punya sisa kesabaran ekstra buat Ibu.'"
-            ];
-            
-            const selectedArray = energy === 'Low' ? lowEnergyQuotes : highEnergyQuotes;
-            const randomQuote = selectedArray[Math.floor(Math.random() * selectedArray.length)];
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
             setBotQuote(randomQuote);
             addXp(5);
           };
@@ -228,25 +220,13 @@
             setTimeout(() => {
               setVentText(''); setIsVenting(false); addXp(20);
               const quotes = [
-                "Beban pikiranmu telah dilepaskan ke udara. Tarik napas, kamu aman di kamar ini.",
-                "Kamu berhak lelah, tapi ingat, kamu juga berhak mendapatkan kedamaian diri.",
-                "Jangan memikul beban sendirian. Kebenaran kemarin adalah tanda lo dicintai luar biasa.",
-                "Selesai! Badai batin diredam malam ini. Selamat istirahat."
+                "Beban telah dihapus. Jangan tebak-tebak pikiran orang, fokus ke yang ada di depan mata.",
+                "Topeng lo aman di sini, Fathur. Bebaskan ego lo sebentar.",
+                "Capek jadi diri sendiri? Artinya lo lagi berkembang. Istirahatlah.",
+                "Badai batin diredam malam ini. Besok kita mulai lagi dengan energi baru."
               ];
               setVentStatus(quotes[Math.floor(Math.random() * quotes.length)]);
             }, 1800);
-          };
-
-          const interactWithCat = (action) => {
-            if (action === 'feed') {
-              setCatLoveMeter(prev => Math.min(100, prev + 10));
-              setCatStatusText("Nyam nyam! Si Putih melahap makanannya dan mendengkur halus.");
-              addXp(5);
-            } else if (action === 'pet') {
-              setCatLoveMeter(prev => Math.min(100, prev + 8));
-              setCatStatusText("Si Putih mengusap kepalanya manja ke kain baju kaos bekas lo.");
-              addXp(5);
-            }
           };
 
           const filteredTasks = tasks.filter(task => {
@@ -275,16 +255,23 @@
                       <h1 className="text-xl font-bold tracking-tight text-white">MindSpace</h1>
                       <span className="text-[10px] bg-teal-500/10 text-teal-400 border border-teal-500/20 px-2 py-0.5 rounded-full font-bold">Lvl {level}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">Console v2.0 // Focus & Sanity Console</p>
+                    <p className="text-[11px] text-slate-400">Personal Daily Focus for Emann</p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 w-full md:w-auto justify-between md:justify-end">
-                  {/* FEATURE 1: SILAT STANCE SWITCHER */}
-                  <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px]">
-                    <button onClick={() => setStance('Pasang')} className={`px-3 py-1 font-bold rounded-lg transition-all ${stance === 'Pasang' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}`}>🛡️ Pasang</button>
-                    <button onClick={() => setStance('Serang')} className={`px-3 py-1 font-bold rounded-lg transition-all ${stance === 'Serang' ? 'bg-red-500 text-white shadow-md' : 'text-slate-400'}`}>⚔️ Serang</button>
-                  </div>
+                  
+                  {/* FEATURE: TOPENG / SOCIAL BATTERY TOGGLE */}
+                  <button 
+                    onClick={() => setTopengMode(prev => prev === 'Dipakai' ? 'Dilepas' : 'Dipakai')}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
+                      topengMode === 'Dipakai' 
+                      ? 'bg-slate-900 border-slate-700 text-slate-300 hover:border-teal-500/50' 
+                      : 'bg-teal-950/40 border-teal-500/50 text-teal-400 shadow-lg shadow-teal-500/10'
+                    }`}
+                  >
+                    {topengMode === 'Dipakai' ? '🎭 Topeng Siaga: ON' : '📴 Topeng: DILEPAS (Safe Zone)'}
+                  </button>
 
                   <div className="flex items-center gap-2 bg-slate-900/80 border border-slate-800 p-1.5 rounded-xl">
                     <select value={noiseType} onChange={(e) => { setNoiseType(e.target.value); if (isPlayingNoise) { toggleSoundscape(); setTimeout(() => toggleSoundscape(), 100); } }} className="bg-slate-950 border border-slate-800 text-[10px] rounded px-1.5 py-1 text-teal-400 focus:outline-none">
@@ -299,31 +286,29 @@
                   <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
                     <select value={energy} onChange={(e) => setEnergy(e.target.value)} className="bg-transparent text-xs font-bold text-teal-400 focus:outline-none cursor-pointer">
                       <option value="High" className="bg-[#0b0f19] text-white">💪 High (Gas Skripsi)</option>
-                      <option value="Medium" className="bg-[#0b0f19] text-white">⚡ Medium (Tugas)</option>
-                      <option value="Low" className="bg-[#0b0f19] text-white">🔋 Low (Rehat)</option>
+                      <option value="Medium" className="bg-[#0b0f19] text-white">⚡ Medium (Tugas Harian)</option>
+                      <option value="Low" className="bg-[#0b0f19] text-white">🔋 Low (Butuh Rehat)</option>
                     </select>
                   </div>
                 </div>
               </header>
 
               <main className="max-w-7xl mx-auto px-4 md:px-8 mt-6">
-                {/* XP BAR */}
-                <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 mb-6">
-                  <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
-                    <span>🎮 Mental Clarity Level {level} (XP: {xp}/{level*100})</span>
-                    <span>{Math.round((xp / (level * 100)) * 100)}%</span>
+                
+                {/* HERO MESSAGE BERDASARKAN TOPENG MODE */}
+                {topengMode === 'Dilepas' && (
+                  <div className="bg-gradient-to-r from-teal-950/30 to-[#0a0f1d] border border-teal-500/20 rounded-2xl p-5 mb-6 animate-pulse glow">
+                    <h2 className="text-teal-400 font-bold flex items-center gap-2"><span>🛡️</span> Ruang Aman Aktif. Lo Gak Perlu Pura-pura Di Sini.</h2>
+                    <p className="text-xs text-slate-300 mt-1">Gak ada yang nuntut lo harus pinter, kuat, atau perhatian saat ini. Lepas semua beban lo, rehatkan mental lo dari Ibu, pacar, atau skripsi. *You are enough, Man.*</p>
                   </div>
-                  <div className="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800/80">
-                    <div className="bg-gradient-to-r from-teal-500 to-cyan-500 h-full transition-all duration-500" style={{ width: `${(xp / (level * 100)) * 100}%` }}></div>
-                  </div>
-                </div>
+                )}
 
                 {/* MODES CONTAINER */}
                 <div className="grid grid-cols-3 gap-3 mb-6">
                   {['Home', 'Academic', 'Silat'].map((m) => (
                     <button key={m} onClick={() => setActiveMode(m)} className={`p-4 rounded-xl border transition-all text-left flex flex-col justify-between group ${activeMode === m ? 'bg-teal-950/20 border-teal-500/50 text-white shadow-lg' : 'bg-[#0a0f1d] border-slate-800/80 text-slate-400'}`}>
                       <span className="text-2xl">{m === 'Home' ? '🏠' : m === 'Academic' ? '🎓' : '🥋'}</span>
-                      <h3 className="font-bold text-sm mt-2 text-white">{m === 'Home' ? 'Home Mode' : m === 'Academic' ? 'Academic' : 'Coach Silat'}</h3>
+                      <h3 className="font-bold text-sm mt-2 text-white">{m === 'Home' ? 'Urusan Rumah' : m === 'Academic' ? 'Skripsi & Kampus' : 'Coach Silat'}</h3>
                     </button>
                   ))}
                 </div>
@@ -332,11 +317,11 @@
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* LEFT CODE: TASKS */}
                   <div className="lg:col-span-7 bg-[#0a0f1d] border border-slate-800 rounded-2xl p-6 shadow-xl">
-                    <h3 className="text-lg font-bold text-white mb-4">Focus List // {activeMode}</h3>
-                    {energy === 'Low' && <p className="text-xs text-amber-400 bg-amber-950/20 p-3 rounded-xl mb-4">🔋 Mode Hemat Energi Aktif. Sembunyikan hal berat dulu, Mas.</p>}
+                    <h3 className="text-lg font-bold text-white mb-4">Fokus Saat Ini // {activeMode}</h3>
+                    {energy === 'Low' && <p className="text-xs text-amber-400 bg-amber-950/20 p-3 rounded-xl mb-4 border border-amber-900/50">🔋 Mode Hemat Energi Aktif. Sembunyikan tugas berat, selesaikan hal kecil aja, lalu istirahat.</p>}
                     
                     <form onSubmit={handleAddTask} className="flex gap-2 mb-4">
-                      <input type="text" value={newTaskText} onChange={(e) => setNewTaskText(e.target.value)} placeholder="Tambah rencana tindakan..." className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-teal-500 text-white placeholder:text-slate-500" />
+                      <input type="text" value={newTaskText} onChange={(e) => setNewTaskText(e.target.value)} placeholder="Tambah rencana atau to-do list..." className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-teal-500 text-white placeholder:text-slate-500" />
                       <button type="submit" className="bg-teal-500 text-slate-950 font-bold px-4 rounded-xl text-sm hover:bg-teal-400">Tambah</button>
                     </form>
 
@@ -344,93 +329,83 @@
                       {filteredTasks.map(t => (
                         <div key={t.id} className="flex items-center justify-between p-3 bg-[#070b13] border border-slate-800/80 rounded-xl">
                           <div className="flex items-center gap-3">
-                            <button onClick={() => toggleTask(t.id)} className={`w-5 h-5 rounded border flex items-center justify-center ${t.completed ? 'bg-teal-500 text-slate-950' : 'border-slate-700'}`}>
+                            <button onClick={() => toggleTask(t.id)} className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${t.completed ? 'bg-teal-500 text-slate-950 border-teal-500' : 'border-slate-700'}`}>
                               {t.completed && "✓"}
                             </button>
                             <span className={`text-sm ${t.completed ? 'line-through text-slate-500' : 'text-slate-200'}`}>{t.text}</span>
                           </div>
-                          <button onClick={() => setTasks(tasks.filter(tk => tk.id !== t.id))} className="text-slate-600 hover:text-red-400 text-xs">Hapus</button>
+                          <button onClick={() => setTasks(tasks.filter(tk => tk.id !== t.id))} className="text-slate-600 hover:text-red-400 text-xs shrink-0">Hapus</button>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   {/* RIGHT CODE: UTILITIES */}
-                  <div className="lg:col-span-5 space-y-6">
+                  <div className="lg:col-span-5 space-y-5">
                     
-                    {/* FEATURE 2: MINI DATA ANALYTICS DASHBOARD */}
+                    {/* DATA ANALYTICS DASHBOARD */}
                     <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-5 shadow-xl">
-                      <h4 className="font-bold text-sm text-white mb-3">📊 Focus Analytics (Metrics)</h4>
+                      <h4 className="font-bold text-sm text-white mb-3">📊 Analisa Produktivitas Hari Ini</h4>
                       <div className="grid grid-cols-2 gap-4 items-center">
                         <div className="space-y-2 text-xs">
                           <p className="text-slate-400">Total Selesai: <span className="text-teal-400 font-bold font-mono">{completedCount}/{totalCount}</span></p>
                           <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
-                            <div className="bg-teal-500 h-full" style={{ width: `${completionRate}%` }}></div>
+                            <div className="bg-teal-500 h-full transition-all" style={{ width: `${completionRate}%` }}></div>
                           </div>
-                          <p className="text-[10px] text-slate-500">🏠 Home: {homeProgress} | 🎓 Acad: {academicProgress} | 🥋 Silat: {silatProgress}</p>
+                          <p className="text-[10px] text-slate-500">🏠: {homeProgress} | 🎓: {academicProgress} | 🥋: {silatProgress}</p>
                         </div>
                         <div className="flex justify-center flex-col items-center border-l border-slate-800/80 pl-2">
                           <span className="text-2xl font-black font-mono text-teal-400">{completionRate}%</span>
-                          <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Productivity Index</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold">Completion</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* FEATURE 3: THE STOIC COACH AUDIO/CHAT GENERATOR */}
+                    {/* THE STOIC COACH AUDIO/CHAT GENERATOR */}
                     <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-5 shadow-xl border-l-4 border-l-teal-500">
-                      <h4 className="font-bold text-sm text-white flex items-center gap-1.5">💬 Stoic Coach & Metric Advisor</h4>
-                      <p className="text-[11px] text-slate-300 mt-2 bg-slate-900 p-3 rounded-xl italic border border-slate-800 leading-relaxed font-mono">
-                        {botQuote}
+                      <h4 className="font-bold text-sm text-white flex items-center gap-1.5">💬 Stoic Coach & Mentor</h4>
+                      <p className="text-[11px] text-slate-300 mt-2 bg-slate-900 p-3 rounded-xl italic border border-slate-800 leading-relaxed font-mono min-h-[60px]">
+                        "{botQuote}"
                       </p>
                       <button onClick={generateCoachQuote} className="w-full bg-slate-900 border border-slate-800 hover:border-teal-500/50 text-xs text-teal-400 font-bold py-2 rounded-xl mt-3 transition-all">
-                        🎯 Minta Evaluasi Coach (+5 XP)
+                        🎯 Minta Saran Baru (+5 XP)
                       </button>
                     </div>
 
-                    {/* BREATHE BUBBLE */}
-                    <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-4 text-center">
-                      <h4 className="font-bold text-sm text-white mb-1">🧘 Breathing Bubble</h4>
-                      <div className="my-2 flex items-center justify-center">
-                        <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-teal-500/10 to-emerald-400/20 flex items-center justify-center border border-teal-500/20 animate-breathe">
-                          <div className="w-14 h-14 rounded-full bg-teal-500/20 flex flex-col items-center justify-center text-[10px] font-bold text-white">
-                            <span>{breathPhase}</span>
-                            <span className="font-mono text-teal-400">{breathCounter}s</span>
+                    {/* TWO COLUMNS: BREATHE & TIMER */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* BREATHE BUBBLE */}
+                      <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-4 text-center">
+                        <h4 className="font-bold text-sm text-white mb-1">🧘 Tahan Emosi</h4>
+                        <div className="my-2 flex items-center justify-center">
+                          <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-teal-500/10 to-emerald-400/20 flex items-center justify-center border border-teal-500/20 animate-breathe">
+                            <div className="w-14 h-14 rounded-full bg-teal-500/20 flex flex-col items-center justify-center text-[10px] font-bold text-white">
+                              <span>{breathPhase}</span>
+                              <span className="font-mono text-teal-400">{breathCounter}s</span>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* TIMER SPRINT */}
-                    <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-4 text-center">
-                      <h4 className="font-bold text-sm text-white mb-1">⏱️ 10-Min Sprint Timer</h4>
-                      <span className="text-xl font-mono block text-white mb-2">{formatTime(timerSeconds)}</span>
-                      <div className="flex gap-2 justify-center">
-                        <button onClick={handleStartPause} className="bg-teal-500 text-slate-950 text-xs font-bold px-4 py-1.5 rounded-xl">{timerActive ? 'Pause' : 'Mulai'}</button>
-                        <button onClick={() => handleResetTimer(10)} className="bg-slate-900 border border-slate-800 text-xs px-4 py-1.5 rounded-xl text-slate-400">Reset</button>
+                      {/* TIMER SPRINT (CASIO DURO SYNC) */}
+                      <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-4 text-center">
+                        <h4 className="font-bold text-sm text-white mb-1">⏱️ Sprint Timer</h4>
+                        <p className="text-[9px] text-slate-500 mb-2">Sync sama bezel Casio Duro lo!</p>
+                        <span className="text-xl font-mono block text-white mb-2">{formatTime(timerSeconds)}</span>
+                        <div className="flex gap-1 justify-center">
+                          <button onClick={handleStartPause} className="bg-teal-500 text-slate-950 text-[10px] font-bold px-3 py-1.5 rounded-lg">{timerActive ? 'Pause' : 'Mulai'}</button>
+                          <button onClick={() => handleResetTimer(10)} className="bg-slate-900 border border-slate-800 text-[10px] px-3 py-1.5 rounded-lg text-slate-400">Reset</button>
+                        </div>
                       </div>
                     </div>
 
                     {/* SANCTUARY */}
                     <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-5">
-                      <h4 className="font-bold text-sm text-white mb-1">🍃 Daily Sanctuary</h4>
-                      <textarea value={ventText} onChange={(e) => setVentText(e.target.value)} disabled={isVenting} placeholder="Buang unek-unek lo di sini..." rows="2" className={`w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none ${isVenting ? 'animate-disintegrate' : ''}`} />
-                      {ventText.trim().length > 0 && <button onClick={handleReleaseBeban} disabled={isVenting} className="w-full bg-red-500/10 text-red-400 font-bold py-1.5 rounded-xl text-xs mt-2 border border-red-500/20">Rilis & Hancurkan Beban</button>}
-                      {ventStatus && <p className="text-[11px] text-teal-300 bg-teal-950/20 p-2.5 rounded-xl mt-2">{ventStatus}</p>}
-                    </div>
-
-                    {/* CAT CARE HUB */}
-                    <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3 text-left">
-                      <h4 className="text-xs font-bold text-white">🐱 Hub si Putih & Bayi</h4>
-                      <div className="bg-slate-900/60 p-2 rounded-xl border border-slate-800/80 text-[10px] text-slate-300 min-h-[30px]">
-                        {catStatusText}
-                      </div>
-                      <div className="flex gap-2">
-                        <button onClick={() => interactWithCat('feed')} className="flex-1 bg-slate-900 border border-slate-800 text-slate-200 py-1 rounded-xl text-[10px] font-semibold hover:text-teal-400">🥩 Makan</button>
-                        <button onClick={() => interactWithCat('pet')} className="flex-1 bg-slate-900 border border-slate-800 text-slate-200 py-1 rounded-xl text-[10px] font-semibold hover:text-teal-400">🐾 Elus</button>
-                      </div>
-                      <div className="w-full bg-slate-950 h-1 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-pink-500 to-rose-400 h-full" style={{ width: `${catLoveMeter}%` }}></div>
-                      </div>
+                      <h4 className="font-bold text-sm text-white mb-1">🍃 Jurnal Beban Mental</h4>
+                      <p className="text-[10px] text-slate-500 mb-2">Ketik rasa capek, kesel, atau overthinking lo ke pacar/Ibu di sini. Semuanya akan lenyap saat lo klik rilis.</p>
+                      <textarea value={ventText} onChange={(e) => setVentText(e.target.value)} disabled={isVenting} placeholder="Contoh: Gue capek tebak-tebakan kenapa dia diem..." rows="2" className={`w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none ${isVenting ? 'animate-disintegrate' : ''}`} />
+                      {ventText.trim().length > 0 && <button onClick={handleReleaseBeban} disabled={isVenting} className="w-full bg-red-500/10 text-red-400 font-bold py-1.5 rounded-xl text-xs mt-2 border border-red-500/20 hover:bg-red-500/20">Hancurkan Beban Pikiran</button>}
+                      {ventStatus && <p className="text-[11px] text-teal-300 bg-teal-950/20 p-2.5 rounded-xl mt-2 text-center">{ventStatus}</p>}
                     </div>
 
                   </div>
